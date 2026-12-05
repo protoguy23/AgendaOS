@@ -7,6 +7,7 @@ const { createClient } = require("@libsql/client");
 const path = require("path");
 
 const app = express();
+app.set("trust proxy", 1);
 const PORT = process.env.PORT || 3000;
 
 if (!process.env.TURSO_DATABASE_URL || !process.env.TURSO_AUTH_TOKEN) {
@@ -18,7 +19,6 @@ const db = createClient({
   authToken: process.env.TURSO_AUTH_TOKEN
 });
 
-app.use(express.json({ limit: "20kb" }));
 app.use(cookieSession({
   name: "agendaos_session",
   keys: [process.env.SESSION_SECRET || "change-this-session-secret-before-deploying"],
