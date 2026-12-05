@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080d18">
+  <title>AgendaOS</title>
+  <style>
+    :root{--bg:#080d18;--panel:#101a2b;--panel2:#131f33;--line:#22324a;--text:#eef4ff;--muted:#8fa2bd;--blue:#5795ff;--cyan:#54d9ed;--danger:#ff6b83}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#122448 0,transparent 38%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+    button,input,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}
+    .auth-wrap{min-height:100vh;display:grid;place-items:center;padding:24px}.auth-card{width:min(430px,100%);background:#101a2bee;border:1px solid var(--line);border-radius:24px;padding:34px;box-shadow:0 24px 90px #0008}
+    .brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:22px;letter-spacing:-.5px}.brand-mark{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,var(--blue),#6c58e8);box-shadow:0 8px 24px #5795ff55;font-size:21px}
+    .muted{color:var(--muted)}.auth-card h1{font-size:27px;margin:28px 0 4px}.auth-card p{margin:0 0 22px;color:var(--muted)}
+    label{display:block;font-size:13px;color:#b8c7dc;margin:14px 0 6px}.field{width:100%;border:1px solid var(--line);background:#0b1423;color:var(--text);border-radius:11px;padding:12px 13px;outline:none}.field:focus{border-color:var(--blue);box-shadow:0 0 0 3px #5795ff20}
+    .btn{border:0;border-radius:11px;padding:11px 16px;background:linear-gradient(135deg,var(--blue),#6268ed);color:white;font-weight:700;box-shadow:0 7px 20px #416ed833}.btn:hover{filter:brightness(1.08)}.btn.secondary{background:#192840;border:1px solid var(--line);box-shadow:none;color:#dce8fa}.btn.danger{background:#472332;color:#ffb6c3;box-shadow:none}.full{width:100%;margin-top:20px}
+    .switch{margin-top:18px;text-align:center;color:var(--muted);font-size:14px}.link{color:#83b2ff;cursor:pointer;background:none;border:0;padding:0}
+    .app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}.sidebar{padding:26px 18px;border-right:1px solid var(--line);background:#0b1321cc}.sidebar .brand{margin:0 8px 38px}.nav-label{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:#657b99;margin:20px 10px 8px}.nav-btn{display:flex;align-items:center;gap:12px;width:100%;padding:11px 13px;border:0;border-radius:11px;background:transparent;color:#9fb0c8;text-align:left;margin:4px 0}.nav-btn.active,.nav-btn:hover{background:#1b2b45;color:white}.nav-btn span:first-child{width:20px;text-align:center}
+    .sidebar-bottom{position:sticky;top:calc(100vh - 80px);margin-top:50px;padding:12px;border:1px solid var(--line);border-radius:14px;background:#101c2e;overflow-wrap:anywhere}.sidebar-bottom small{color:var(--muted)}
+    .main{padding:30px clamp(18px,4vw,52px);max-width:1500px;width:100%;margin:0 auto}.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px}.eyebrow{color:var(--cyan);font-size:12px;text-transform:uppercase;letter-spacing:1.8px;font-weight:800}.topbar h1{margin:4px 0 0;font-size:clamp(25px,4vw,34px);letter-spacing:-1px}.top-actions{display:flex;gap:10px;align-items:center}
+    .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:24px}.stat{background:linear-gradient(145deg,#14223a,#101a2b);border:1px solid var(--line);border-radius:16px;padding:17px 19px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:25px;margin-top:5px}
+    .content-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,.8fr);gap:18px}.panel{background:#101a2beF;border:1px solid var(--line);border-radius:18px;padding:20px;min-width:0}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}.panel-head h2{font-size:17px;margin:0}.month-nav{display:flex;align-items:center;gap:9px}.month-nav strong{min-width:135px;text-align:center}.icon-btn{border:1px solid var(--line);background:#17253b;color:#d9e7fb;width:34px;height:34px;border-radius:9px}
+    .calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.weekday{text-align:center;color:#7186a4;font-size:11px;padding:6px 0}.day{min-height:83px;border:1px solid #1e2c42;border-radius:10px;padding:7px;background:#0c1524;position:relative;cursor:pointer}.day:hover{border-color:#548de5}.day.other{opacity:.35}.day.today{border-color:var(--blue);background:#142849}.day.selected{box-shadow:inset 0 0 0 1px var(--cyan)}.day-num{font-size:12px;color:#b9c8dd}.event-dot{display:block;margin-top:5px;padding:2px 5px;border-radius:5px;background:#284c7b;color:#dceaff;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .agenda-list{display:flex;flex-direction:column;gap:10px}.event-card{display:flex;gap:11px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:12px;background:#0d1727}.event-color{width:4px;align-self:stretch;border-radius:5px;min-height:40px}.event-info{min-width:0;flex:1}.event-info strong{display:block;overflow-wrap:anywhere}.event-info small{color:var(--muted)}.event-actions{display:flex;gap:5px}.event-actions button{border:0;background:transparent;color:#8fa2bd;padding:4px}.empty{color:var(--muted);text-align:center;padding:25px 10px}
+    .modal-backdrop{position:fixed;inset:0;background:#020611bb;display:grid;place-items:center;padding:18px;z-index:5}.modal{width:min(500px,100%);background:#111d30;border:1px solid #2a3d5a;border-radius:20px;padding:23px;box-shadow:0 25px 90px #000b}.modal-head{display:flex;justify-content:space-between;align-items:center}.modal-head h2{margin:0}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.modal-footer{display:flex;justify-content:space-between;gap:10px;margin-top:22px}.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);padding:11px 16px;background:#1b2c45;border:1px solid #35547e;border-radius:12px;z-index:10;box-shadow:0 10px 35px #0008}
+    @media(max-width:900px){.app{grid-template-columns:1fr}.sidebar{border-right:0;border-bottom:1px solid var(--line);padding:14px 18px;display:flex;align-items:center;gap:12px;overflow:auto}.sidebar .brand{margin:0 14px 0 0}.sidebar .brand-mark{width:36px;height:36px}.sidebar .brand{font-size:18px}.nav-label,.sidebar-bottom{display:none}.nav-btn{width:auto;white-space:nowrap;margin:0}.main{padding-top:22px}.content-grid{grid-template-columns:1fr}}
+    @media(max-width:560px){.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:21px}.panel{padding:13px}.day{min-height:62px;padding:5px}.event-dot{font-size:9px}.topbar{align-items:flex-start;flex-direction:column}.top-actions{width:100%}.top-actions .btn{flex:1}.form-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <section id="authView" class="auth-wrap">
+    <div class="auth-card">
+      <div class="brand"><div class="brand-mark">✦</div>AgendaOS</div>
+      <h1 id="authTitle">Welcome back</h1>
+      <p id="authSubtitle">Sign in to open your personal agenda.</p>
+      <form id="authForm">
+        <label for="authEmail">Email</label><input class="field" id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com">
+        <label for="authPassword">Password</label><input class="field" id="authPassword" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters">
+        <button class="btn full" id="authSubmit" type="submit">Sign in</button>
+      </form>
+      <div class="switch"><span id="switchText">New to AgendaOS?</span> <button class="link" id="switchMode" type="button">Create an account</button></div>
+    </div>
+  </section>
+
+  <section id="appView" class="app hidden">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">✦</div>AgendaOS</div>
+      <div class="nav-label">Workspace</div>
+      <button class="nav-btn active" id="navCalendar"><span>▦</span> Calendar</button>
+      <button class="nav-btn" id="navToday"><span>◷</span> Today</button>
+      <div class="sidebar-bottom"><small>Signed in as</small><div id="userEmail"></div><button class="link" id="logoutBtn" style="margin-top:8px">Sign out ↗</button></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div><div class="eyebrow">Your time, organized</div><h1 id="pageTitle">Calendar</h1></div>
+        <div class="top-actions"><button class="btn secondary" id="todayBtn">Today</button><button class="btn" id="addEventBtn">＋ New event</button></div>
+      </header>
+
+      <section class="stats">
+        <div class="stat"><small>Events this month</small><strong id="monthCount">0</strong></div>
+        <div class="stat"><small>Coming up</small><strong id="upcomingCount">0</strong></div>
+        <div class="stat"><small>On your agenda today</small><strong id="todayCount">0</strong></div>
+      </section>
+
+      <div class="content-grid">
+        <section class="panel">
+          <div class="panel-head"><h2>Calendar</h2><div class="month-nav"><button class="icon-btn" id="prevMonth" aria-label="Previous month">‹</button><strong id="monthLabel"></strong><button class="icon-btn" id="nextMonth" aria-label="Next month">›</button></div></div>
+          <div class="calendar" id="calendarGrid"></div>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><h2 id="agendaTitle">Upcoming events</h2><span class="muted" id="agendaDate"></span></div>
+          <div class="agenda-list" id="agendaList"></div>
+        </section>
+      </div>
+    </main>
+  </section>
+
+  <div class="modal-backdrop hidden" id="eventModal">
+    <div class="modal">
+      <div class="modal-head"><h2 id="modalTitle">New event</h2><button class="icon-btn" id="closeModal" aria-label="Close">×</button></div>
+      <form id="eventForm">
+        <label for="eventTitle">Event title</label><input class="field" id="eventTitle" maxlength="100" required placeholder="What are you planning?">
+        <label for="eventDescription">Description</label><textarea class="field" id="eventDescription" rows="2" maxlength="1000" placeholder="Add some details..."></textarea>
+        <div class="form-grid">
+          <div><label for="eventStart">Starts</label><input class="field" id="eventStart" type="datetime-local" required></div>
+          <div><label for="eventEnd">Ends</label><input class="field" id="eventEnd" type="datetime-local" required></div>
+        </div>
+        <label for="eventColor">Event color</label><input id="eventColor" type="color" value="#5795ff" style="width:54px;height:38px;background:transparent;border:0">
+        <div class="modal-footer"><button class="btn danger hidden" id="deleteEventBtn" type="button">Delete</button><div style="margin-left:auto;display:flex;gap:8px"><button class="btn secondary" id="cancelModal" type="button">Cancel</button><button class="btn" type="submit">Save event</button></div></div>
+      </form>
+    </div>
+  </div>
+  <div id="toast" class="toast hidden"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let authMode = "login", user = null, events = [], monthCursor = new Date(), selectedDate = new Date(), editingId = null, todayOnly = false;
+
+async function api(url, options = {}) {
+  const response = await fetch(url, { credentials: "same-origin", ...options,
+    headers: { "Content-Type": "application/json", ...(options.headers || {}) } });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || "Something went wrong.");
+  return data;
+}
+function toast(message) { $("toast").textContent = message; $("toast").classList.remove("hidden"); setTimeout(() => $("toast").classList.add("hidden"), 2800); }
+function dateKey(date) { const d = new Date(date); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; }
+function localInputValue(date) { const d = new Date(date); d.setMinutes(d.getMinutes()-d.getTimezoneOffset()); return d.toISOString().slice(0,16); }
+function niceTime(value) { return new Date(value).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}); }
+function sameDay(a,b) { return dateKey(a) === dateKey(b); }
+function showAuth() { $("authView").classList.remove("hidden"); $("appView").classList.add("hidden"); }
+function showApp() { $("authView").classList.add("hidden"); $("appView").classList.remove("hidden"); $("userEmail").textContent = user.email; render(); }
+
+function setAuthMode(mode) {
+  authMode = mode;
+  const login = mode === "login";
+  $("authTitle").textContent = login ? "Welcome back" : "Create your account";
+  $("authSubtitle").textContent = login ? "Sign in to open your personal agenda." : "Your own organized space starts here.";
+  $("authSubmit").textContent = login ? "Sign in" : "Create account";
+  $("authPassword").autocomplete = login ? "current-password" : "new-password";
+  $("switchText").textContent = login ? "New to AgendaOS?" : "Already have an account?";
+  $("switchMode").textContent = login ? "Create an account" : "Sign in";
+}
+$("switchMode").onclick = () => setAuthMode(authMode === "login" ? "register" : "login");
+$("authForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const button = $("authSubmit"); button.disabled = true; button.textContent = "Please wait...";
+  try {
+    const data = await api(`/api/auth/${authMode}`, {method:"POST", body:JSON.stringify({email:$("authEmail").value,password:$("authPassword").value})});
+    user = data.user; await loadEvents(); showApp();
+  } catch(err) { toast(err.message); }
+  finally { button.disabled = false; button.textContent = authMode === "login" ? "Sign in" : "Create account"; }
+};
+$("logoutBtn").onclick = async () => { await api("/api/auth/logout",{method:"POST"}); user=null; events=[]; showAuth(); };
+async function loadEvents() { const data = await api("/api/events"); events = data.events.map(e => ({...e,id:Number(e.id)})); }
+
+function render() {
+  $("pageTitle").textContent = todayOnly ? "Today" : "Calendar";
+  $("navCalendar").classList.toggle("active", !todayOnly); $("navToday").classList.toggle("active", todayOnly);
+  renderStats(); renderCalendar(); renderAgenda();
+}
+function renderStats() {
+  const now = new Date(), month = now.getMonth(), year = now.getFullYear();
+  $("monthCount").textContent = events.filter(e => {const d=new Date(e.startAt);return d.getMonth()===month&&d.getFullYear()===year;}).length;
+  $("upcomingCount").textContent = events.filter(e => new Date(e.endAt) >= now).length;
+  $("todayCount").textContent = events.filter(e => sameDay(e.startAt,now)).length;
+}
+function renderCalendar() {
+  const grid = $("calendarGrid"); grid.innerHTML = "";
+  ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].forEach(day => {const el=document.createElement("div");el.className="weekday";el.textContent=day;grid.append(el);});
+  const first = new Date(monthCursor.getFullYear(),monthCursor.getMonth(),1);
+  const start = new Date(first); start.setDate(1-first.getDay());
+  $("monthLabel").textContent = monthCursor.toLocaleDateString([], {month:"long",year:"numeric"});
+  for(let i=0;i<42;i++){
+    const d=new Date(start);d.setDate(start.getDate()+i);
+    const cell=document.createElement("div");cell.className="day";
+    if(d.getMonth()!==monthCursor.getMonth())cell.classList.add("other");
+    if(sameDay(d,new Date()))cell.classList.add("today");
+    if(sameDay(d,selectedDate))cell.classList.add("selected");
+    const num=document.createElement("div");num.className="day-num";num.textContent=d.getDate();cell.append(num);
+    events.filter(e=>sameDay(e.startAt,d)).slice(0,2).forEach(ev=>{const dot=document.createElement("span");dot.className="event-dot";dot.style.background=ev.color+"44";dot.style.borderLeft=`2px solid ${ev.color}`;dot.textContent=ev.title;cell.append(dot);});
+    const count=events.filter(e=>sameDay(e.startAt,d)).length;if(count>2){const more=document.createElement("small");more.className="muted";more.textContent=`+${count-2} more`;cell.append(more);}
+    cell.onclick=()=>{selectedDate=d;todayOnly=false;render();};grid.append(cell);
+  }
+}
+function renderAgenda() {
+  const list=$("agendaList");list.innerHTML="";
+  const target=todayOnly?new Date():selectedDate;
+  $("agendaTitle").textContent=todayOnly?"Today's schedule":"Selected day";
+  $("agendaDate").textContent=target.toLocaleDateString([], {month:"short",day:"numeric"});
+  let visible=events.filter(e=>sameDay(e.startAt,target)).sort((a,b)=>new Date(a.startAt)-new Date(b.startAt));
+  if(todayOnly) visible=events.filter(e=>new Date(e.endAt)>=new Date()).sort((a,b)=>new Date(a.startAt)-new Date(b.startAt)).slice(0,8);
+  if(!visible.length){const empty=document.createElement("div");empty.className="empty";empty.textContent=todayOnly?"Nothing coming up. Enjoy the breathing room!":"No events on this day. Add something to your agenda.";list.append(empty);return;}
+  visible.forEach(ev=>{
+    const card=document.createElement("div");card.className="event-card";
+    const bar=document.createElement("div");bar.className="event-color";bar.style.background=ev.color;
+    const info=document.createElement("div");info.className="event-info";
+    const title=document.createElement("strong");title.textContent=ev.title;
+    const time=document.createElement("small");time.textContent=`${niceTime(ev.startAt)} – ${niceTime(ev.endAt)}`;
+    info.append(title,time);
+    if(ev.description){const desc=document.createElement("div");desc.className="muted";desc.style.fontSize="12px";desc.textContent=ev.description;info.append(desc);}
+    const actions=document.createElement("div");actions.className="event-actions";
+    const edit=document.createElement("button");edit.textContent="✎";edit.title="Edit event";edit.onclick=()=>openModal(ev);
+    actions.append(edit);card.append(bar,info,actions);list.append(card);
+  });
+}
+function openModal(ev=null) {
+  editingId=ev?ev.id:null;$("modalTitle").textContent=ev?"Edit event":"New event";
+  $("eventTitle").value=ev?ev.title:"";$("eventDescription").value=ev?ev.description:"";
+  const start=ev?new Date(ev.startAt):new Date(selectedDate);if(!ev)start.setHours(9,0,0,0);
+  const end=ev?new Date(ev.endAt):new Date(start.getTime()+60*60*1000);
+  $("eventStart").value=localInputValue(start);$("eventEnd").value=localInputValue(end);
+  $("eventColor").value=ev?ev.color:"#5795ff";$("deleteEventBtn").classList.toggle("hidden",!ev);
+  $("eventModal").classList.remove("hidden");$("eventTitle").focus();
+}
+function closeModal(){$("eventModal").classList.add("hidden");editingId=null;}
+$("addEventBtn").onclick=()=>openModal();$("closeModal").onclick=closeModal;$("cancelModal").onclick=closeModal;
+$("eventModal").onclick=(e)=>{if(e.target===$("eventModal"))closeModal();};
+$("eventForm").onsubmit=async(e)=>{
+  e.preventDefault();
+  const payload={title:$("eventTitle").value,description:$("eventDescription").value,startAt:new Date($("eventStart").value).toISOString(),endAt:new Date($("eventEnd").value).toISOString(),color:$("eventColor").value};
+  try{
+    if(editingId)await api(`/api/events/${editingId}`,{method:"PUT",body:JSON.stringify(payload)});
+    else await api("/api/events",{method:"POST",body:JSON.stringify(payload)});
+    await loadEvents();closeModal();render();toast(editingId?"Event updated":"Event saved");
+  }catch(err){toast(err.message);}
+};
+$("deleteEventBtn").onclick=async()=>{
+  if(!editingId||!confirm("Delete this event?"))return;
+  try{await api(`/api/events/${editingId}`,{method:"DELETE"});await loadEvents();closeModal();render();toast("Event deleted");}catch(err){toast(err.message);}
+};
+$("prevMonth").onclick=()=>{monthCursor.setMonth(monthCursor.getMonth()-1);renderCalendar();};
+$("nextMonth").onclick=()=>{monthCursor.setMonth(monthCursor.getMonth()+1);renderCalendar();};
+function goToday(){selectedDate=new Date();monthCursor=new Date();todayOnly=true;render();}
+$("todayBtn").onclick=goToday;$("navToday").onclick=goToday;
+$("navCalendar").onclick=()=>{todayOnly=false;render();};
+
+(async()=>{
+  try{const data=await api("/api/auth/me");if(data.user){user=data.user;await loadEvents();showApp();}else showAuth();}
+  catch{showAuth();}
+})();
+</script>
+</body>
+</html>

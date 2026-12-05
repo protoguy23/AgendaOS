@@ -1,0 +1,21 @@
+{
+  "name": "agendaos",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AgendaOS - a multi-account agenda app powered by Node.js and Turso",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.14.0",
+    "bcryptjs": "^3.0.2",
+    "cookie-session": "^2.1.0",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
+  }
+}
