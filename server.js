@@ -21,7 +21,7 @@ const db = createClient({
 
 app.use(cookieSession({
   name: "agendaos_session",
-  keys: [process.env.SESSION_SECRET || "change-this-session-secret-before-deploying"],
+  keys: [process.env.SESSION_SECRET],
   httpOnly: true,
   sameSite: "lax",
   secure: process.env.NODE_ENV === "production",
