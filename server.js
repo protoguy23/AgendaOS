@@ -98,8 +98,12 @@ app.post("/api/auth/register", async (req, res) => {
     if (String(error.message).toLowerCase().includes("unique")) {
       return res.status(409).json({ error: "An account with that email already exists." });
     }
-    console.error("Registration error:", error);
-    res.status(500).json({ error: "Could not create your account." });
+  console.error("Registration error:", error);
+
+res.status(500).json({
+  error: "Could not create your account.",
+  details: error.message
+});
   }
 });
 
