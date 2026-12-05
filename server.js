@@ -77,7 +77,8 @@ function validEvent(body) {
 app.post("/api/auth/register", async (req, res) => {
   try {
       const body = req.body || {};
-    const email = String(req.body.email || "").trim().toLowerCase();
+    const email = String(body.email || "").trim().toLowerCase();
+const password = String(body.password || "");
     const password = String(req.body.password || "");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
       return res.status(400).json({ error: "Enter a valid email address." });
