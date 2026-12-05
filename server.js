@@ -111,32 +111,82 @@ res.status(500).json({
   }
 });
 
+app.post("/api/auth/register", async (req, res) => {
+  try {
+    const body = req.body || {};
+    const email = String(body.email || "").trim().toLowerCase();
+    const password = String(body.password || "");
+
+    if (!email || !email.includes("@")) {
+      return res.status(400).json({ error: "Invalid email." });
+    }
+
+    if (password.length < 8 || password.length > 72) {
+      return res.status(400).json({
+        error: "Password must be between 8 and 72 characters."
+      });
+    }
+
+    const passwordHash = await bcrypt.hash(password, 12);
+
+    const result = await db.execute({
+      sql: "INSERT INTO users (email, password_hash) VALUES (?, ?)",
+      args: [email, passwordHash]
+    });
+
+    req.session.userId = Number(result.lastInsertRowid);
+    req.session.email = email;
+
+    res.status(201).json({
+      user: { id: req.session.userId, email }
+    });
+
+  } catch (error) {
+    console.error("Registration error:", error);
+
+    if (String(error.message).toLowerCase().includes("unique")) {
+      return res.status(409).json({
+        error: "This email is already registered."
+      });
+    }
+
+    res.status(500).json({
+      error: "Could not create your account."
+    });
+  }
+});
+
+
 app.post("/api/auth/login", async (req, res) => {
   try {
-    const email = String(req.body.email || "").trim().toLowerCase();
-    const password = String(req.body.password || "");
+    const body = req.body || {};
+    const email = String(body.email || "").trim().toLowerCase();
+    const password = String(body.password || "");
+
     const result = await db.execute({
       sql: "SELECT id, email, password_hash FROM users WHERE email = ?",
       args: [email]
     });
+
     const user = result.rows[0];
 
     if (!user || !(await bcrypt.compare(password, user.password_hash))) {
-      return res.status(401).json({ error: "Incorrect email or password." });
+      return res.status(401).json({
+        error: "Incorrect email or password."
+      });
     }
 
     req.session.userId = Number(user.id);
     req.session.email = user.email;
-    res.json({ user: { id: Number(user.id), email: user.email } });
+
+    res.json({
+      user: { id: Number(user.id), email: user.email }
+    });
+
   } catch (error) {
     console.error("Login error:", error);
     res.status(500).json({ error: "Could not sign in." });
   }
-});
-
-app.post("/api/auth/logout", (req, res) => {
-  req.session = null;
-  res.json({ ok: true });
 });
 
 app.get("/api/auth/me", (req, res) => {
